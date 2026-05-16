@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>약물오남용 예방 게임</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>약물 오남용 예방 게임</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#9cff9c;
+    transition:0.5s;
+    overflow:hidden;
+}
+
+.screen{
+    width:100vw;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.box{
+    width:850px;
+    background:white;
+    padding:40px;
+    border-radius:30px;
+    box-shadow:0 0 30px rgba(0,0,0,0.25);
+}
+
+h1{
+    text-align:center;
+    font-size:48px;
+    color:#2a6f97;
+}
+
+.info{
+    font-size:23px;
+    line-height:1.8;
+    margin-top:25px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:25px;
+}
+
+#question{
+    font-size:30px;
+    line-height:1.5;
+    margin-bottom:30px;
+}
+
+.choice{
+    width:100%;
+    padding:20px;
+    margin-top:15px;
+    border:none;
+    border-radius:18px;
+    background:#dff4ff;
+    font-size:20px;
+    cursor:pointer;
+    text-align:left;
+    transition:0.2s;
+}
+
+.choice:hover{
+    background:#bfe8ff;
+    transform:scale(1.02);
+}
+
+#result{
+    margin-top:25px;
+    min-height:80px;
+    font-size:22px;
+    line-height:1.6;
+}
+
+#nextBtn{
+    margin-top:20px;
+    padding:18px 35px;
+    border:none;
+    border-radius:15px;
+    background:#2a6f97;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    display:none;
+}
+
+.startBtn{
+    width:100%;
+    padding:22px;
+    margin-top:35px;
+    border:none;
+    border-radius:50px;
+    background:#ff9ecf;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.startBtn:hover{
+    transform:scale(1.03);
+    background:#ff7dbb;
+}
+
+.reviewBox{
+    background:#f4faff;
+    padding:18px;
+    border-radius:15px;
+    margin-top:15px;
+    font-size:19px;
+    line-height:1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 시작 화면 -->
+<div class="screen" id="startScreen">
+
+<div class="box">
+
+<h1>💊 약물 오남용 예방 게임</h1>
+
+<div class="info">
+
+<p>
+이 게임은 약물 오남용에 대한 지식을 넓히기 위해 만들어졌습니다.
+</p>
+
+<p>
+약 복용, 보관, 부작용 등에 관한 문제를 풀며
+위험한 상황을 피해야 합니다.
+</p>
+
+<p>
+⚠ 잘못된 선택은 부작용으로 이어질 수 있습니다.
+</p>
+
+<p>
+⏰ 각 문제마다 제한시간은 15초입니다.<br>
+❤️ 목숨은 3개입니다.
+</p>
+
+</div>
+
+<button class="startBtn" onclick="startGame()">🎮 게임 시작</button>
+
+</div>
+
+</div>
+
+<!-- 게임 화면 -->
+<div class="screen" id="gameScreen" style="display:none;">
+
+<div class="box">
+
+<div class="top">
+
+<div id="life">❤️❤️❤️</div>
+
+<div id="timer">⏰ 15초</div>
+
+</div>
+
+<div id="question"></div>
+
+<div id="choices"></div>
+
+<div id="result"></div>
+
+<button id="nextBtn">다음 문제 ➜</button>
+
+</div>
+
+</div>
+
+<!-- 엔딩 화면 -->
+<div class="screen" id="endScreen" style="display:none;">
+
+<div class="box">
+
+<h1 id="endTitle"></h1>
+
+<div id="reviewArea"></div>
+
+<button class="startBtn" onclick="restartGame()">🔄 다시하기</button>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"다음 중 종합감기약과 함께 복용할 경우 위험을 증가시킬 수 있는 약은?",
+choices:[
+"타이레놀",
+"종합비타민",
+"지사제",
+"멀미약"
+],
+answer:0,
+explanation:"종합감기약에도 아세트아미노펜 성분이 포함된 경우가 많아 중복 복용 시 간 손상 위험이 증가할 수 있다."
+},
+
+{
+question:"보편적인 의약품(알약)의 유통기한은?",
+choices:[
+"6개월 미만",
+"1년 미만",
+"3년 미만",
+"유통기한이 존재하지 않음"
+],
+answer:2,
+explanation:"알약은 일반적으로 약 2~3년 정도의 유통기한을 가진다."
+},
+
+{
+question:"약을 물없이 복용하면 안 되는 이유는?",
+choices:[
+"약물 흡수 속도 증가",
+"혈중 산소 농도 감소",
+"맛 저하",
+"약물 흡수 지연"
+],
+answer:3,
+explanation:"약이 위까지 원활하게 전달되지 못해 흡수가 늦어지거나 효과가 저하될 수 있다."
+},
+
+{
+question:"다음 중 카페인 음료와 종합감기약을 함께 섭취했을 때 나타날 가능성이 가장 높은 증상은?",
+choices:[
+"빈맥 및 중추신경계 과흥분",
+"말초혈관 확장에 따른 체온 감소",
+"위산 중화에 따른 소화 촉진",
+"항히스타민 작용 감소에 따른 면역 활성화"
+],
+answer:0,
+explanation:"카페인과 감기약을 함께 섭취하면 심장 두근거림과 신경 과흥분 증상이 나타날 수 있다."
+},
+
+{
+question:"다음 중 「마약류 관리에 관한 법률」상 마약류에 해당하지 않는 것은?",
+choices:[
+"모르핀",
+"펜타닐",
+"코데인",
+"이부프로펜"
+],
+answer:3,
+explanation:"이부프로펜은 일반적인 소염진통제이다."
+},
+
+{
+question:"다음 중 약 보관 방법으로 가장 적절한 것은?",
+choices:[
+"욕실 선반",
+"자동차 내부",
+"직사광선이 드는 창가",
+"서늘하고 건조한 장소"
+],
+answer:3,
+explanation:"고온다습한 환경은 약 변질 위험을 증가시킨다."
+},
+
+{
+question:"다음 중 약 복용 직후 가장 피해야 하는 행동은?",
+choices:[
+"물 섭취하기",
+"바로 눕기",
+"운동하기",
+"공부하기"
+],
+answer:1,
+explanation:"약이 식도에 남아 점막 손상을 유발할 수 있다."
+}
+
+];
+
+let current = 0;
+let life = 3;
+let timer = 15;
+let interval;
+
+let wrongAnswers = [];
+
+const bgColors = [
+"#9cff9c",
+"#ffbf69",
+"#ff5d5d",
+"#000000"
+];
+
+let danger = 0;
+
+function startGame(){
+
+document.getElementById("startScreen").style.display = "none";
+document.getElementById("gameScreen").style.display = "flex";
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+clearInterval(interval);
+
+timer = 15;
+
+document.getElementById("timer").innerHTML =
+"⏰ "+timer+"초";
+
+document.getElementById("result").innerHTML = "";
+
+document.getElementById("nextBtn").style.display =
+"none";
+
+const q = questions[current];
+
+document.getElementById("question").innerHTML =
+q.question;
+
+const choicesDiv =
+document.getElementById("choices");
+
+choicesDiv.innerHTML = "";
+
+q.choices.forEach((choice,index)=>{
+
+const btn = document.createElement("button");
+
+btn.className = "choice";
+
+btn.innerHTML = (index+1)+". "+choice;
+
+btn.onclick = ()=>checkAnswer(index);
+
+choicesDiv.appendChild(btn);
+
+});
+
+interval = setInterval(()=>{
+
+timer--;
+
+document.getElementById("timer").innerHTML =
+"⏰ "+timer+"초";
+
+if(timer<=0){
+
+clearInterval(interval);
+
+wrong(
+"시간 초과",
+"제한시간 안에 답을 선택하지 못했습니다."
+);
+
+}
+
+},1000);
+
+}
+
+function checkAnswer(index){
+
+clearInterval(interval);
+
+const q = questions[current];
+
+if(index===q.answer){
+
+document.getElementById("result").innerHTML =
+"✅ 정답!<br>"+q.explanation;
+
+}else{
+
+wrong(q.question,q.explanation);
+
+return;
+
+}
+
+document.getElementById("nextBtn").style.display =
+"inline-block";
+
+}
+
+function wrong(question,explanation){
+
+life--;
+danger++;
+
+updateBackground();
+updateLife();
+
+wrongAnswers.push({
+question:question,
+explanation:explanation
+});
+
+document.getElementById("result").innerHTML =
+"❌ 오답!<br>"+explanation;
+
+if(danger >= 3 || life <= 0){
+
+document.body.style.background = "#000000";
+
+gameOver();
+return;
+
+}
+
+document.getElementById("nextBtn").style.display =
+"inline-block";
+
+}
+
+function updateLife(){
+
+let hearts = "";
+
+for(let i=0;i<life;i++){
+
+hearts += "❤️";
+
+}
+
+document.getElementById("life").innerHTML =
+hearts;
+
+}
+
+function updateBackground(){
+
+document.body.style.background =
+bgColors[danger];
+
+}
+
+document.getElementById("nextBtn").onclick =
+function(){
+
+current++;
+
+if(current >= questions.length){
+
+clearGame();
+
+}else{
+
+loadQuestion();
+
+}
+
+};
+
+function gameOver(){
+
+clearInterval(interval);
+
+document.getElementById("gameScreen").style.display =
+"none";
+
+document.getElementById("endScreen").style.display =
+"flex";
+
+document.getElementById("endTitle").innerHTML =
+"☠ GAME OVER ☠";
+
+showReview();
+
+}
+
+function clearGame(){
+
+clearInterval(interval);
+
+document.getElementById("gameScreen").style.display =
+"none";
+
+document.getElementById("endScreen").style.display =
+"flex";
+
+document.getElementById("endTitle").innerHTML =
+"🎉 CLEAR! 🎉";
+
+showReview();
+
+}
+
+function showReview(){
+
+let html = "<h2>📚 틀린 문제 다시보기</h2>";
+
+if(wrongAnswers.length===0){
+
+html += `
+<div class="reviewBox">
+모든 문제를 맞혔습니다!
+</div>
+`;
+
+}else{
+
+wrongAnswers.forEach((item,index)=>{
+
+html += `
+<div class="reviewBox">
+<b>${index+1}. ${item.question}</b>
+<br><br>
+${item.explanation}
+</div>
+`;
+
+});
+
+}
+
+document.getElementById("reviewArea").innerHTML =
+html;
+
+}
+
+function restartGame(){
+
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
